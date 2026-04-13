@@ -1,0 +1,88 @@
+import { axiosi } from "../../config/axios";
+
+
+
+export const addProduct=async(data)=>{
+    try {
+        const res=await axiosi.post("http://localhost:8000/products",data)
+        return res.data
+    } catch (error) {
+        throw error.response.data
+    }
+}
+export const fetchProducts=async(filters)=>{
+
+    let queryString=''
+
+    if(filters.brand){
+        filters.brand.map((brand)=>{
+            queryString+=`brand=${brand}&`
+        })
+    }
+    if(filters.category){
+        filters.category.map((category)=>{
+            queryString+=`category=${category}&`
+        })
+    }
+
+    if(filters.pagination){
+        queryString+=`page=${filters.pagination.page}&limit=${filters.pagination.limit}&`
+    }
+
+    if(filters.sort){
+        queryString+=`sort=${filters.sort.sort}&order=${filters.sort.order}&`
+    }
+
+    if(filters.user){
+        queryString+=`user=${filters.user}&`
+    }
+    
+    try {
+      
+        const res=await axiosi.get(`http://localhost:8000/products?${queryString}`)
+        const totalResults= (res.headers?.["X-total-count"] || 0,10);
+        return {data:res.data,totalResults,};
+    } catch (error) {
+        if (error.response) {
+          throw error.response.data;
+     } else {
+              throw { error: 'An unexpected error occurred', details: error.message };
+         }
+    
+}
+}
+
+
+export const fetchProductById = async (id) => {
+    try {
+        const res = await axiosi.get(`http://localhost:8000/products/${id}`);
+        return res.data;
+    } catch (error) {
+        throw error.response?.data || { message: "An unexpected error occurred" };
+    }
+};
+
+export const updateProductById=async(update)=>{
+    try {
+        const res=await axiosi.patch(`http://localhost:8000/products/${update._id}`,update)
+        return res.data
+    } catch (error) {
+        throw error.response.data
+    }
+}
+export const undeleteProductById=async(id)=>{
+    try {
+        const res=await axiosi.patch(`http://localhost:8000/products/undelete/${id}`)
+        return res.data
+    } catch (error) {
+        throw error.response.data
+    }
+}
+export const deleteProductById=async(id)=>{
+    try {
+        const res=await axiosi.delete(`http://localhost:8000/products/${id}`)
+        return res.data
+    } catch (error) {
+        throw error.response.data
+    }
+}
